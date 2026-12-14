@@ -3,10 +3,19 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
-#include <paths.h>
-#include <termios.h>
-#include <sysexits.h>
-#include <sys/param.h>
+//#include <paths.h>
+//#include <termios.h>
+//#include <sysexits.h>
+//#include <sys/param.h>
+#include <stdbool.h>
+
+typedef bool                Boolean;
+
+#define EX_OK               0
+#define EX_IOERR            EIO
+#define EX_UNAVAILABLE      ENOENT
+
+#define MAXPATHLEN          255
 
 #define kATCommandString	"P5\r\0\r" /* "AT\r" */
 #define kOKResponseString	"OK"
@@ -21,7 +30,7 @@ static int OpenSerialPort(const char *bsdPath)
 {
     int 		fileDescriptor = -1;
     
-    fileDescriptor = open(bsdPath, O_RDWR | O_NOCTTY | O_NDELAY);
+    fileDescriptor = open(bsdPath, O_RDWR);
     if (fileDescriptor == -1)
     {
         printf("Error opening serial port %s - %s(%d).\n",
