@@ -3,10 +3,6 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
-//#include <paths.h>
-//#include <termios.h>
-//#include <sysexits.h>
-//#include <sys/param.h>
 #include <stdbool.h>
 
 typedef bool                Boolean;
@@ -178,6 +174,8 @@ int InitSio(char* portname)
     char		bsdPath[ MAXPATHLEN ];
      
     // TODO: Enumerate available serial port devices...
+    if (strlen(portname) > 0)
+        strcpy(bsdPath, portname);
 
     // Now open the modem port we found, initialize the modem then close it
     if (!bsdPath[0]) {

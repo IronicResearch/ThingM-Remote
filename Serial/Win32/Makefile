@@ -1,27 +1,29 @@
 # Makefile for Serial Port IO console test apps
 
-CC	?= gcc
+CC		= wcl386
 
-OBJS	= SerialPortIO.o
+OBJS	= SerialPortIO.obj
 
-LIBS	= -l kernel32.dll -l user32.dll
+LIBS	= kernel32.lib user32.lib
 
 EXES	= SerialTerm.exe
 
-CFLAGS  += -I../
+CFLAGS  += -i..\
 
-.PHONY:	all
-all:	$(EXES)
+LDFLAGS += -bt=nt
 
-SerialTerm:	SerialTerm.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o SerialTerm SerialTerm.o $(LIBS)
+#.PHONY:	all
+all:	.SYMBOLIC	$(EXES)
 
-SerialScript:	SerialScript.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o SerialScript SerialScript.o $(LIBS)
+SerialPortIO.obj:	SerialPortIO.c
+	$(CC) $(CFLAGS) $(LDFLAGS) -c SerialPortIO.c
 
-SerialPortSample:	SerialPortSample.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o SerialPortSample SerialPortSample.o $(LIBS)
+SerialTerm.exe:		SerialTerm.c $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -fe SerialTerm.exe SerialTerm.c $(OBJS) $(LIBS)
 
-.PHONY:	clean
-clean: 
-	rm -f $(OBJS) $(EXES) *.o
+SerialScript.exe:	SerialScript.c $(OBJS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -fe SerialScript.exe SerialScript.c $(OBJS) $(LIBS)
+
+#.PHONY:	clean
+clean:	.SYMBOLIC 
+	del $(OBJS) $(EXES)
