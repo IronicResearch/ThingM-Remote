@@ -29,7 +29,10 @@ static    int         fileDescriptor = -1;
 static int OpenSerialPort(const char *bsdPath)
 {
     HANDLE      handle = INVALID_HANDLE_VALUE;
+    BOOL        success;
+    DCB         dcb;
     
+    // Open serial port via Win32 device IO
     handle = CreateFile(bsdPath,                      // port name
                         GENERIC_READ | GENERIC_WRITE, // Read/Write
                         0,                            // No Sharing
@@ -45,11 +48,29 @@ static int OpenSerialPort(const char *bsdPath)
         goto error;
     }
 
+    // Set serial port to 9600 baud
+    success = GetCommState(handle, &dcb);
+    if (!success) {
+        printf("Error getting serial device state for %s\n", bsdPath);
+        goto error;
+    }
+    dcb.BaudRate = 9600;
+    dcb.ByteSize = 8;
+    dcb.Parity   = NOPARITY;
+    dcb.StopBits = ONESTOPBIT;
+    success = SetCommState(handle, &dcb);
+    if (!success) {
+        printf("Error setting serial device state for %s\n", bsdPath);
+        goto error;
+    }
+
     // Success
     return fileDescriptor = (int)handle;
     
     // Failure path
 error:
+    if (handle != INVALID_HANDLE_VALUE)
+        CloseHandle(handle);
     return -1;
 }
 
@@ -197,6 +218,13 @@ int InitSio(char* portname)
         return EX_IOERR;
     }
     printf("Serial Device %s opened.\n", bsdPath);
+
+    if (!InitializeSerialDevice(fileDescriptor)) {
+        printf("Serial Device %s could not be initialized.\n", bsdPath);
+        CloseSerialPort(fileDescriptor);
+        return EX_IOERR;
+    }
+    printf("Serial Device %s initialized.\n", bsdPath);
     return EX_OK;
 }
 
