@@ -5,6 +5,8 @@
 #include <errno.h>
 #include <stdbool.h>
 
+#include <windows.h>
+
 typedef bool                Boolean;
 
 #define EX_OK               0
@@ -26,10 +28,17 @@ static    int         fileDescriptor = -1;
 // Return the file descriptor associated with the device.
 static int OpenSerialPort(const char *bsdPath)
 {
-    int 		fileDescriptor = -1;
+    HANDLE      handle = INVALID_HANDLE_VALUE;
     
-    fileDescriptor = open(bsdPath, O_RDWR);
-    if (fileDescriptor == -1)
+    handle = CreateFile(bsdPath,                      // port name
+                        GENERIC_READ | GENERIC_WRITE, // Read/Write
+                        0,                            // No Sharing
+                        NULL,                         // No Security
+                        OPEN_EXISTING,                // Open existing port only
+                        0,                            // Non Overlapped I/O
+                        NULL);                        // Null for Comm Devices
+
+    if (handle == INVALID_HANDLE_VALUE)
     {
         printf("Error opening serial port %s - %s(%d).\n",
                bsdPath, strerror(errno), errno);
@@ -37,12 +46,10 @@ static int OpenSerialPort(const char *bsdPath)
     }
 
     // Success
-    return fileDescriptor;
+    return fileDescriptor = (int)handle;
     
     // Failure path
 error:
-    if (fileDescriptor != -1)
-        close(fileDescriptor);
     return -1;
 }
 
@@ -59,8 +66,8 @@ static Boolean InitializeSerialDevice(int fileDescriptor)
     for (tries = 0; tries < kNumRetries; tries++)
     {
         // Send an AT command to the modem
-        numBytes = write(fileDescriptor, kATCommandString, strlen(kATCommandString));
-        if (numBytes == -1)
+        BOOL success = WriteFile((HANDLE)fileDescriptor, kATCommandString, strlen(kATCommandString), &numBytes, NULL);
+        if (numBytes <= 0 || !success)
         {
             printf("Error writing to serial device - %s(%d).\n",
                    strerror(errno), errno);
@@ -73,8 +80,8 @@ static Boolean InitializeSerialDevice(int fileDescriptor)
         bufPtr = buffer;
         do
         {
-            numBytes = read(fileDescriptor, bufPtr, &buffer[sizeof(buffer)] - bufPtr - 1);
-            if (numBytes == -1)
+            success = ReadFile((HANDLE)fileDescriptor, bufPtr, sizeof(buffer), &numBytes, NULL);
+            if (numBytes <= 0 || !success)
             {
                 printf("Error reading from serial device - %s(%d).\n",
                     strerror(errno), errno);
@@ -106,11 +113,12 @@ static Boolean OutputSerialDevice(int fileDescriptor, char* outbuf)
     char	buffer[ 255 ];	// Input buffer
     char	*bufPtr;	// Current char in buffer
     ssize_t	numBytes;	// Number of bytes read or written
+    BOOL    success;
     
         // Send output buffer string to serial device.
         strcpy(buffer, outbuf);
-        numBytes = write(fileDescriptor, buffer, strlen(buffer));
-        if (numBytes == -1)
+        success = WriteFile((HANDLE)fileDescriptor, buffer, strlen(buffer), &numBytes, NULL);
+        if (numBytes <= 0 || !success)
         {
             printf("Error writing to serial device - %s(%d).\n",
                    strerror(errno), errno);
@@ -133,8 +141,8 @@ static Boolean InputSerialDevice(int fileDescriptor, char* inbuf)
         bufPtr = buffer;
         do
         {
-            numBytes = read(fileDescriptor, bufPtr, &buffer[sizeof(buffer)] - bufPtr - 1);
-            if (numBytes == -1)
+            BOOL success = ReadFile((HANDLE)fileDescriptor, bufPtr, sizeof(buffer), &numBytes, NULL);
+            if (numBytes <= 0 || !success)
             {
                 printf("Error reading from serial device - %s(%d).\n",
                     strerror(errno), errno);
@@ -164,7 +172,7 @@ static Boolean InputSerialDevice(int fileDescriptor, char* inbuf)
 // Given the file descriptor for a serial device, close that device.
 void CloseSerialPort(int fileDescriptor)
 {
-    close(fileDescriptor);
+    CloseHandle((HANDLE)fileDescriptor);
 }
 
 /* Serial IO routines based on SerialTerm.c terminal dialog. */
