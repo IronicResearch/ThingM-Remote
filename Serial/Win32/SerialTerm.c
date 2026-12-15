@@ -20,7 +20,7 @@ int ExitSio(void);
 int main(int argc, char *argv[])
 {
     int			fileDescriptor;
-    char		bsdPath[ MAXPATHLEN ] = "COM2";
+    char		bsdPath[ MAXPATHLEN ] = "";
     
     char		ch;
     char		chbuf[255];

@@ -20,6 +20,8 @@ enum {
     kNumRetries = 3
 };
 
+static    int         fileDescriptor = -1;
+
 // Given the path to a serial device, open the device and configure it.
 // Return the file descriptor associated with the device.
 static int OpenSerialPort(const char *bsdPath)
@@ -167,11 +169,9 @@ void CloseSerialPort(int fileDescriptor)
 
 /* Serial IO routines based on SerialTerm.c terminal dialog. */
 
-    int			fileDescriptor;
-
 int InitSio(char* portname)
 {
-    char		bsdPath[ MAXPATHLEN ];
+    char		bsdPath[ MAXPATHLEN ] = "COM1";
      
     // TODO: Enumerate available serial port devices...
     if (strlen(portname) > 0)
