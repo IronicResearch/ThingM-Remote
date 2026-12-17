@@ -69,11 +69,11 @@
 #include <IOKit/serial/IOSerialKeys.h>
 #include <IOKit/IOBSD.h>
 
-#define kATCommandString	"P5\r\0\r" /* "AT\r" */
+#define kATCommandString	"P.0\r" /* "AT\r" */
 #define kOKResponseString	"OK"
 
 enum {
-    kNumRetries = 3
+    kNumRetries = 5
 };
 
 // Hold the original termios attributes so we can reset them
@@ -321,7 +321,7 @@ static Boolean InitializeSerialDevice(int fileDescriptor)
     char	*bufPtr;	// Current char in buffer
     ssize_t	numBytes;	// Number of bytes read or written
     int		tries;		// Number of tries so far
-    
+
     for (tries = 0; tries < kNumRetries; tries++)
     {
         // Send an AT command to the modem

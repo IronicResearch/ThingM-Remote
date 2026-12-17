@@ -74,7 +74,7 @@
 #define kOKResponseString	"OK"
 
 enum {
-    kNumRetries = 4
+    kNumRetries = 5
 };
 
 // Hold the original termios attributes so we can reset them
