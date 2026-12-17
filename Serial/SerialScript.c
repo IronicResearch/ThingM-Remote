@@ -140,7 +140,7 @@ static kern_return_t FindSerialDevices(io_iterator_t *matchingServices)
 */
         CFDictionarySetValue(classesToMatch,
                             CFSTR(kIOSerialBSDTypeKey),
-                            CFSTR(kIOSerialBSDRS232Type));
+                            CFSTR(kIOSerialBSDAllTypes));
         // Each serial device object has a property with key
         // kIOSerialBSDTypeKey and a value that is one of kIOSerialBSDAllTypes,
         // kIOSerialBSDModemType, or kIOSerialBSDRS232Type. You can experiment with the
