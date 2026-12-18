@@ -81,14 +81,14 @@ static Boolean InitializeSerialDevice(int fileDescriptor)
 {
     char	buffer[ 255 ];	// Input buffer
     char	*bufPtr;	// Current char in buffer
-    ssize_t	numBytes;	// Number of bytes read or written
+    ULONG	numBytes;	// Number of bytes read or written
     int		tries;		// Number of tries so far
     
     for (tries = 0; tries < kNumRetries; tries++)
     {
         // Send an AT command to the modem
         BOOL success = WriteFile((HANDLE)fileDescriptor, kATCommandString, strlen(kATCommandString), &numBytes, NULL);
-        if (numBytes <= 0 || !success)
+        if (!success)
         {
             printf("Error writing to serial device - %s(%d).\n",
                    strerror(errno), errno);
@@ -101,11 +101,12 @@ static Boolean InitializeSerialDevice(int fileDescriptor)
         bufPtr = buffer;
         do
         {
-            success = ReadFile((HANDLE)fileDescriptor, bufPtr, sizeof(buffer), &numBytes, NULL);
-            if (numBytes <= 0 || !success)
+            success = ReadFile((HANDLE)fileDescriptor, bufPtr, 1, &numBytes, NULL);
+            if (!success)
             {
                 printf("Error reading from serial device - %s(%d).\n",
                     strerror(errno), errno);
+                continue;
             }
             else if (numBytes > 0)
             {
@@ -133,13 +134,13 @@ static Boolean OutputSerialDevice(int fileDescriptor, char* outbuf)
 {
     char	buffer[ 255 ];	// Input buffer
     char	*bufPtr;	// Current char in buffer
-    ssize_t	numBytes;	// Number of bytes read or written
+    ULONG	numBytes;	// Number of bytes read or written
     BOOL    success;
     
         // Send output buffer string to serial device.
         strcpy(buffer, outbuf);
         success = WriteFile((HANDLE)fileDescriptor, buffer, strlen(buffer), &numBytes, NULL);
-        if (numBytes <= 0 || !success)
+        if (!success)
         {
             printf("Error writing to serial device - %s(%d).\n",
                    strerror(errno), errno);
@@ -156,17 +157,18 @@ static Boolean InputSerialDevice(int fileDescriptor, char* inbuf)
 {
     char	buffer[ 255 ];	// Input buffer
     char	*bufPtr;	// Current char in buffer
-    ssize_t	numBytes;	// Number of bytes read or written
+    ULONG   numBytes;	// Number of bytes read or written
 
         // Read characters into our buffer until we get a CR or LF
         bufPtr = buffer;
         do
         {
-            BOOL success = ReadFile((HANDLE)fileDescriptor, bufPtr, sizeof(buffer), &numBytes, NULL);
-            if (numBytes <= 0 || !success)
+            BOOL success = ReadFile((HANDLE)fileDescriptor, bufPtr, 1, &numBytes, NULL);
+            if (!success)
             {
                 printf("Error reading from serial device - %s(%d).\n",
                     strerror(errno), errno);
+                return false;
             }
             else if (numBytes > 0)
             {
