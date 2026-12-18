@@ -31,6 +31,7 @@ static int OpenSerialPort(const char *bsdPath)
     HANDLE      handle = INVALID_HANDLE_VALUE;
     BOOL        success;
     DCB         dcb;
+    COMMTIMEOUTS cto;
     
     // Open serial port via Win32 device IO
     handle = CreateFile(bsdPath,                      // port name
@@ -62,6 +63,15 @@ static int OpenSerialPort(const char *bsdPath)
     if (!success) {
         printf("Error setting serial device state for %s\n", bsdPath);
         goto error;
+    }
+
+    // Set COM ReadFile() timeouts for non-blocking calls
+    success = GetCommTimeouts(handle, &cto);
+    if (success) {
+        cto.ReadIntervalTimeout         = MAXDWORD;
+        cto.ReadTotalTimeoutMultiplier  = MAXDWORD;
+        cto.ReadTotalTimeoutConstant    = 1000; // ms
+        success = SetCommTimeouts(handle, &cto);
     }
 
     // Success
