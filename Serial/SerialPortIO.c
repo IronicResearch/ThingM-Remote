@@ -70,11 +70,11 @@
 #include <IOKit/serial/IOSerialKeys.h>
 #include <IOKit/IOBSD.h>
 
-#define kATCommandString	"P5\r\0\r" /* "AT\r" */
+#define kATCommandString	"P.0\r" /* "AT\r" */
 #define kOKResponseString	"OK"
 
 enum {
-    kNumRetries = 3
+    kNumRetries = 5
 };
 
 // Hold the original termios attributes so we can reset them
@@ -140,7 +140,7 @@ static kern_return_t FindSerialDevices(io_iterator_t *matchingServices)
 */
         CFDictionarySetValue(classesToMatch,
                             CFSTR(kIOSerialBSDTypeKey),
-                            CFSTR(kIOSerialBSDRS232Type));
+                            CFSTR(kIOSerialBSDAllTypes));
         // Each serial device object has a property with key
         // kIOSerialBSDTypeKey and a value that is one of kIOSerialBSDAllTypes,
         // kIOSerialBSDModemType, or kIOSerialBSDRS232Type. You can experiment with the
