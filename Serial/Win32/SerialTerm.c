@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <conio.h>
 
 #define EX_OK               0
 #define EX_IOERR            EIO
@@ -44,16 +45,15 @@ int main(int argc, char *argv[])
     c = 0;
     do {
         // getchar() is always terminated by End-Of-Line char
-        ch = getchar();
+        ch = _getch();
+        printf("%c\n", ch);
         chbuf[c] = ch;
         chbuf[++c] = '\0';
-        if (ch == '\n') {
-            // ThingM command string is terminated by Enter char only for data entries
-            if ((chbuf[0] >= '0' && chbuf[0] <= '9') || chbuf[0] == '-' || chbuf[0] == '\n')
-                chbuf[c-1] = '\r';
-            else
-                chbuf[c-1] = '\0';
-            OutSio(chbuf);
+        // output ThingM command key immediately
+        OutSio(&chbuf[c-1]);
+        if (InSio(inbuf))
+            printf("%s\n", inbuf);
+        if (ch == '\r' || ch == 'R') {
             // Wait for ThingM response, if any
             while (InSio(inbuf))
                 printf("%s\n", inbuf); 
