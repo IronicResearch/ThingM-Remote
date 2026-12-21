@@ -6,7 +6,7 @@ OBJS	= SerialPortIO.obj
 
 LIBS	= kernel32.lib user32.lib
 
-EXES	= SerialTerm.exe
+EXES	= SerialTerm.exe SerialScript.exe
 
 CFLAGS  += -i..\
 
@@ -26,4 +26,4 @@ SerialScript.exe:	SerialScript.c $(OBJS)
 
 #.PHONY:	clean
 clean:	.SYMBOLIC 
-	del $(OBJS) $(EXES)
+	del $(OBJS) $(EXES) *.obj

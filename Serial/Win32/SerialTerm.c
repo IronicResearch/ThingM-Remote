@@ -6,17 +6,15 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <conio.h>
+#include <stdlib.h>
 
 #define EX_OK               0
 #define EX_IOERR            EIO
 #define EX_UNAVAILABLE      ENOENT
 
-#define MAXPATHLEN          255
+#define MAXPATHLEN          _MAX_PATH
 
-int InitSio(char* portname);
-int OutSio(char* outbuf);
-int InSio(char* inbuf);
-int ExitSio(void);
+#include "SerialPortIO.h"
 
 int main(int argc, char *argv[])
 {
@@ -28,6 +26,7 @@ int main(int argc, char *argv[])
     char		inbuf[255];
     int			c = 0;
  
+    printf("SerialTerm.exe <COM port>\n");
     if (argc > 1)
         strcpy(bsdPath, argv[1]);
 
