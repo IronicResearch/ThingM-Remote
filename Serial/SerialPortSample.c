@@ -380,6 +380,7 @@ void CloseSerialPort(int fileDescriptor)
     close(fileDescriptor);
 }
 
+#ifndef __NO_MAIN_APP__
 int main(int argc, char *argv[])
 {
     int			fileDescriptor;
@@ -424,3 +425,4 @@ int main(int argc, char *argv[])
         
     return EX_OK;
 }
+#endif

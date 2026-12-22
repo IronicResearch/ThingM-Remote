@@ -5,17 +5,16 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <conio.h>
+#include <stdlib.h>
 
 #define EX_OK               0
 #define EX_IOERR            EIO
 #define EX_UNAVAILABLE      ENOENT
 
-#define MAXPATHLEN          255
+#define MAXPATHLEN          _MAX_PATH
 
-int InitSio(char* portname);
-int OutSio(char* outbuf);
-int InSio(char* inbuf);
-int ExitSio(void);
+#include "SerialPortIO.h"
 
 int main(int argc, char *argv[])
 {
@@ -27,6 +26,7 @@ int main(int argc, char *argv[])
     char		inbuf[255];
     int			c = 0;
  
+    printf("SerialTerm.exe <COM port>\n");
     if (argc > 1)
         strcpy(bsdPath, argv[1]);
 
@@ -44,16 +44,15 @@ int main(int argc, char *argv[])
     c = 0;
     do {
         // getchar() is always terminated by End-Of-Line char
-        ch = getchar();
+        ch = _getch();
+        printf("%c\n", ch);
         chbuf[c] = ch;
         chbuf[++c] = '\0';
-        if (ch == '\n') {
-            // ThingM command string is terminated by Enter char only for data entries
-            if ((chbuf[0] >= '0' && chbuf[0] <= '9') || chbuf[0] == '-' || chbuf[0] == '\n')
-                chbuf[c-1] = '\r';
-            else
-                chbuf[c-1] = '\0';
-            OutSio(chbuf);
+        // output ThingM command key immediately
+        OutSio(&chbuf[c-1]);
+        if (InSio(inbuf))
+            printf("%s\n", inbuf);
+        if (ch == '\r' || ch == 'R') {
             // Wait for ThingM response, if any
             while (InSio(inbuf))
                 printf("%s\n", inbuf); 

@@ -3,6 +3,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <stdlib.h>
 #include <stdbool.h>
 
 #include <windows.h>
@@ -13,7 +14,7 @@ typedef bool                Boolean;
 #define EX_IOERR            EIO
 #define EX_UNAVAILABLE      ENOENT
 
-#define MAXPATHLEN          255
+#define MAXPATHLEN          _MAX_PATH
 
 #define kATCommandString	"P.0\r" /* "AT\r" */
 #define kOKResponseString	"OK"
@@ -65,7 +66,7 @@ static int OpenSerialPort(const char *bsdPath)
         goto error;
     }
 
-    // Set COM ReadFile() timeouts for non-blocking calls
+    // Set serial COM port ReadFile() timeouts for non-blocking calls
     success = GetCommTimeouts(handle, &cto);
     if (success) {
         cto.ReadIntervalTimeout         = MAXDWORD;
