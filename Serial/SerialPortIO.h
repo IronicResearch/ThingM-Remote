@@ -7,9 +7,15 @@
  *
  */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 int InitSio(char* portname);
 int OutSio(char* outbuf);
 int InSio(char* inbuf);
 int ExitSio(void);
 
- 
+#ifdef __cplusplus
+};
+#endif
