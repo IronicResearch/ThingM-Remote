@@ -65,9 +65,6 @@ int main(int argc, char *argv[])
     }
     printf("Serial Device %s opened.\n", bsdPath);
     
-    // Empty the input buffer prior to command dialog
-    while (InSio(inbuf));
-    
     // Read script file line by line and translate fields to ThingM commands
     while  (!feof(scriptfile)) {
         //fscanf(scriptfile, "%s\n", &scriptline);

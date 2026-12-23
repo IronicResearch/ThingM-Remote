@@ -39,8 +39,6 @@ int main(int argc, char *argv[])
             
     // Added Terminal-style dialog (DaveM)
     printf("Serial Terminal Dialog (Escape key quits):\n");
-    while  (InSio(inbuf))
-            ; //printf("%s\n", inbuf); 
     c = 0;
     do {
         // getchar() is always terminated by End-Of-Line char

@@ -214,7 +214,8 @@ void CloseSerialPort(int fileDescriptor)
 int InitSio(char* portname)
 {
     char		bsdPath[ MAXPATHLEN ] = "COM1";
-     
+    char        inbuf[255];
+
     // TODO: Enumerate available serial port devices...
     if (strlen(portname) > 0)
         strcpy(bsdPath, portname);
@@ -237,22 +238,32 @@ int InitSio(char* portname)
         CloseSerialPort(fileDescriptor);
         return EX_IOERR;
     }
+    // empty serial input buffer from initialized retry attempts
+    while (InputSerialDevice(fileDescriptor, inbuf))
+        ;
     printf("Serial Device %s initialized.\n", bsdPath);
     return EX_OK;
 }
 
 int OutSio(char* outbuf)
 {
+    if (-1 == fileDescriptor)
+        return false;
     return (OutputSerialDevice(fileDescriptor, outbuf));
 }
 
 int InSio(char* inbuf)
 {
+    if (-1 == fileDescriptor)
+        return false;
     return (InputSerialDevice(fileDescriptor, inbuf));
 }
 
 int ExitSio(void)
 {        
+    if (-1 == fileDescriptor)
+        return EX_IOERR;
+
     CloseSerialPort(fileDescriptor);
     printf("Serial port closed.\n");
         
